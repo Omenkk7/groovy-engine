@@ -1,6 +1,10 @@
 package cn.fengin.groovy.spring.web;
 
+import cn.fengin.groovy.spring.autoconfigure.GroovyEngineProperties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -17,8 +21,13 @@ import javax.annotation.Resource;
 @Configuration
 public class GroovyWebConfig implements WebMvcConfigurer {
 
+    private static final Logger log = LoggerFactory.getLogger(GroovyWebConfig.class);
+
     @Resource
     private GroovyScriptAuthInterceptor authInterceptor;
+
+    @Resource
+    private GroovyEngineProperties properties;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
@@ -28,10 +37,24 @@ public class GroovyWebConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/groovy/**")
-                .allowedOriginPatterns("*")
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("*")
-                .allowCredentials(true);
+        String allowedOrigins = properties.getManage().getCorsAllowedOrigins();
+        if (StringUtils.hasText(allowedOrigins)) {
+            String[] origins = allowedOrigins.split(",");
+            registry.addMapping("/api/groovy/**")
+                    .allowedOrigins(origins)
+                    .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                    .allowedHeaders("*")
+                    .allowCredentials(true);
+            log.info("CORS configured with allowed origins: {}", allowedOrigins);
+        } else {
+            // No credentials when using wildcard origin — safe default
+            registry.addMapping("/api/groovy/**")
+                    .allowedOriginPatterns("*")
+                    .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                    .allowedHeaders("*")
+                    .allowCredentials(false);
+            log.warn("CORS: no allowed origins configured (groovy.engine.manage.cors-allowed-origins), "
+                    + "using wildcard without credentials. Configure explicit origins for production.");
+        }
     }
 }

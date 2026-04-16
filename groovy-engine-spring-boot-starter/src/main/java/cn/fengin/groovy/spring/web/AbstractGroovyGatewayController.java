@@ -18,6 +18,10 @@ import java.util.*;
  * <p>
  * 提供统一的 HTTP 请求参数解析和脚本执行入口，各业务模块继承此类
  * 并添加自己的 URL 前缀和权限注解即可。
+ * <p>
+ * <b>安全提示：</b>此基类不包含任何鉴权逻辑。子类<b>必须</b>自行添加权限控制
+ * （如 {@code @PreAuthorize}、Spring Security Filter、或自定义拦截器），
+ * 否则网关端点将对外完全开放，任何人都可以执行已部署的脚本。
  *
  * <h3>子类实现示例</h3>
  * <pre>{@code
@@ -57,7 +61,7 @@ public abstract class AbstractGroovyGatewayController {
             // 脚本返回 byte[] → 自动切换为文件下载
             if (data instanceof byte[]) {
                 String filename = params.containsKey("_filename")
-                        ? String.valueOf(params.get("_filename")) : "report.xlsx";
+                        ? sanitizeFilename(String.valueOf(params.get("_filename"))) : "report.xlsx";
                 try {
                     return ResponseEntity.ok()
                             .contentType(MediaType.APPLICATION_OCTET_STREAM)
@@ -77,6 +81,20 @@ public abstract class AbstractGroovyGatewayController {
             log.error("脚本执行异常: bizCode={}", bizCode, e);
             return ResponseEntity.ok(ScriptResult.error("系统异常: " + e.getMessage()));
         }
+    }
+
+    /**
+     * 清理文件名：去除路径分隔符和控制字符，防止 Content-Disposition 注入
+     */
+    private static String sanitizeFilename(String filename) {
+        if (filename == null || filename.isEmpty()) {
+            return "download";
+        }
+        String sanitized = filename.replaceAll("[/\\\\\\x00-\\x1f\\x7f]", "_");
+        if (sanitized.length() > 200) {
+            sanitized = sanitized.substring(0, 200);
+        }
+        return sanitized.isEmpty() ? "download" : sanitized;
     }
 
     /**
