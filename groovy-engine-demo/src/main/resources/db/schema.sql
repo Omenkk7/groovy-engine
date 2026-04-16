@@ -15,5 +15,8 @@ CREATE TABLE IF NOT EXISTS `sys_groovy_script` (
   `update_by` varchar(64) DEFAULT NULL,
   `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_biz_code` (`biz_code`)
+  UNIQUE KEY `uk_biz_code` (`biz_code`),
+  KEY `idx_status` (`status`),
+  KEY `idx_category` (`category`),
+  KEY `idx_project_code` (`project_code`)
 );
