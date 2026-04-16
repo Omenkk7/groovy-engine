@@ -36,11 +36,15 @@ public class GroovyEngineProperties {
         private String apiKey = "";
         /** 管理接口开关（默认 true） */
         private boolean enabled = true;
+        /** CORS 允许的源（逗号分隔），为空时使用 wildcard 但禁用 credentials */
+        private String corsAllowedOrigins = "";
 
         public String getApiKey() { return apiKey; }
         public void setApiKey(String apiKey) { this.apiKey = apiKey; }
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public String getCorsAllowedOrigins() { return corsAllowedOrigins; }
+        public void setCorsAllowedOrigins(String corsAllowedOrigins) { this.corsAllowedOrigins = corsAllowedOrigins; }
     }
 
     public static class Script {

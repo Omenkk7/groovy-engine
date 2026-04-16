@@ -37,7 +37,7 @@
         <spring-boot.version>2.7.18</spring-boot.version>
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
         <lombok.version>1.18.30</lombok.version>
-        <h2.version>1.4.200</h2.version>
+        <h2.version>2.2.224</h2.version>
     </properties>
 
     <dependencyManagement>

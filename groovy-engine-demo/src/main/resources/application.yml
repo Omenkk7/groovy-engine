@@ -9,7 +9,7 @@ spring:
     password:
   h2:
     console:
-      enabled: true
+      enabled: false
       path: /h2-console
   sql:
     init:
@@ -28,7 +28,7 @@ groovy:
   engine:
     enabled: true
     manage:
-      api-key: demo-key-123
+      api-key: "${GROOVY_API_KEY:demo-key-123}"
       enabled: true
     script:
       timeout-seconds: 30
@@ -37,5 +37,5 @@ groovy:
 
 logging:
   level:
-    cn.fengin.groovy: DEBUG
+    cn.fengin.groovy: INFO
     GROOVY_SCRIPT_AUDIT: INFO

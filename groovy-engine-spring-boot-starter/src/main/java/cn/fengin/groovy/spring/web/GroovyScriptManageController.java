@@ -141,7 +141,7 @@ public class GroovyScriptManageController {
 
             if (result.getData() instanceof byte[]) {
                 String filename = (req.getParams() != null && req.getParams().containsKey("_filename"))
-                        ? String.valueOf(req.getParams().get("_filename")) : "test_download.xlsx";
+                        ? sanitizeFilename(String.valueOf(req.getParams().get("_filename"))) : "test_download.xlsx";
                 try {
                     return ResponseEntity.ok()
                             .contentType(MediaType.APPLICATION_OCTET_STREAM)
@@ -174,6 +174,22 @@ public class GroovyScriptManageController {
             }
             return ResponseEntity.ok(ScriptResult.errorWithStack(e.getMessage(), stack.toString()));
         }
+    }
+
+    /**
+     * 清理文件名：去除路径分隔符和控制字符，防止 Content-Disposition 注入
+     */
+    private static String sanitizeFilename(String filename) {
+        if (filename == null || filename.isEmpty()) {
+            return "download";
+        }
+        // Strip path separators and control characters
+        String sanitized = filename.replaceAll("[/\\\\\\x00-\\x1f\\x7f]", "_");
+        // Limit length
+        if (sanitized.length() > 200) {
+            sanitized = sanitized.substring(0, 200);
+        }
+        return sanitized.isEmpty() ? "download" : sanitized;
     }
 
     /**
